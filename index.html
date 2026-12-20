@@ -1,137 +1,260 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ta">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DEVI'S Online Shopping</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f6f7fb;color:#222}
-header{position:sticky;top:0;z-index:10;background:#fff;box-shadow:0 2px 12px #0001}
-.nav{max-width:1200px;margin:auto;padding:14px 18px;display:flex;align-items:center;gap:16px}
-.logo{font-size:22px;font-weight:800;color:#7c2d92;white-space:nowrap}.search{flex:1;padding:12px 15px;border:1px solid #ddd;border-radius:25px}
-button{border:0;border-radius:9px;padding:11px 15px;cursor:pointer;font-weight:700}.primary{background:#7c2d92;color:#fff}.secondary{background:#eee}
-.hero{background:linear-gradient(135deg,#7c2d92,#db2777);color:#fff;padding:55px 18px}.hero-in{max-width:1200px;margin:auto}.hero h1{font-size:42px;margin:0 0 10px}.hero p{font-size:18px}
-.container{max-width:1200px;margin:30px auto;padding:0 18px}.toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:10px;flex-wrap:wrap}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}.card{background:#fff;border-radius:15px;overflow:hidden;box-shadow:0 3px 15px #0000000d}.pic{height:210px;background:#eee;display:flex;align-items:center;justify-content:center;font-size:70px}.info{padding:15px}.price{font-size:20px;font-weight:800;color:#7c2d92}.muted{color:#777;font-size:13px}.actions{display:flex;gap:8px;margin-top:12px}.actions button{flex:1}
-.cart{position:fixed;right:18px;bottom:18px;background:#111;color:#fff;border-radius:50px;padding:14px 20px;box-shadow:0 6px 20px #0003}
-.modal{display:none;position:fixed;inset:0;background:#0008;z-index:20;align-items:center;justify-content:center;padding:18px}.modal.open{display:flex}.box{background:#fff;border-radius:18px;max-width:650px;width:100%;max-height:90vh;overflow:auto;padding:22px}.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #eee}.qty button{padding:5px 9px}.input{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:8px}
-.tabs{display:flex;gap:8px;margin-bottom:15px}.tab{background:#eee}.tab.active{background:#7c2d92;color:white}
-.admin{display:none}.admin.show{display:block}.stat{display:inline-block;background:#fff;padding:18px;border-radius:12px;margin:5px;min-width:150px;box-shadow:0 2px 10px #0001}
-footer{margin-top:50px;background:#18181b;color:#fff;padding:30px;text-align:center}
-@media(max-width:600px){.hero h1{font-size:30px}.nav{flex-wrap:wrap}.search{order:3;flex-basis:100%}}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>செங்குதர் பாவடி பஞ்சாயத்து</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body { font-family: sans-serif; background-color: #121824; color: #f3f4f6; }
+        .bg-card { background-color: #1e293b; }
+        .border-card { border-color: #334155; }
+    </style>
 </head>
-<body>
-<header><div class="nav">
-<div class="logo">DEVI'S</div><input id="search" class="search" placeholder="Search products..." oninput="renderProducts()">
-<button onclick="openCart()">🛒 Cart (<span id="count">0</span>)</button>
-<button class="secondary" onclick="openLogin()">Login</button>
-</div></header>
+<body class="min-h-screen p-4 flex flex-col items-center">
 
-<section class="hero"><div class="hero-in">
-<h1>DEVI'S Online Shopping</h1><p>Shop your favourites with a simple, fast and mobile-friendly experience.</p>
-<button class="primary" onclick="document.getElementById('products').scrollIntoView()">Shop Now</button>
-</div></section>
+    <!-- Login Modal -->
+    <div id="login-modal" class="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
+        <div class="bg-card p-6 rounded-xl border border-card shadow-xl w-full max-w-sm">
+            <h2 class="text-xl font-bold mb-4 text-center">நிர்வாகி உள்நுழைவு (Admin Login)</h2>
+            <input type="text" id="admin-user" placeholder="பயனர்பெயர் (admin)" class="w-full mb-3 p-2 rounded bg-slate-800 border border-slate-700">
+            <input type="password" id="admin-pass" placeholder="கடவுச்சொல் (admin123)" class="w-full mb-4 p-2 rounded bg-slate-800 border border-slate-700">
+            <button onclick="loginAdmin()" class="w-full bg-blue-600 hover:bg-blue-700 py-2 rounded font-semibold transition">உள்நுழைக</button>
+        </div>
+    </div>
 
-<main class="container">
-<div class="toolbar"><h2 id="products">Featured Products</h2><select id="category" onchange="renderProducts()" class="input" style="width:auto"><option value="">All Categories</option><option>Fashion</option><option>Beauty</option><option>Home</option><option>Electronics</option></select></div>
-<div id="productGrid" class="grid"></div>
+    <!-- Header -->
+    <header class="w-full max-w-4xl flex justify-between items-center mb-6 border-b border-card pb-4">
+        <div>
+            <h1 class="text-2xl font-bold">செங்குதர் பாவடி பஞ்சாயத்து</h1>
+            <p class="text-sm text-slate-400">உறுப்பினர் மேலாண்மை மற்றும் அடையாள அட்டை</p>
+        </div>
+        <button onclick="openAddModal()" class="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded font-semibold transition">+ புதிய உறுப்பினர்</button>
+    </header>
 
-<section id="admin" class="admin" style="margin-top:45px">
-<h2>Admin Panel</h2>
-<div><span class="stat">Products: <b id="statProducts">0</b></span><span class="stat">Orders: <b id="statOrders">0</b></span><span class="stat">Sales: ₹<b id="statSales">0</b></span></div>
-<h3>Add Product</h3>
-<input id="pname" class="input" placeholder="Product name"><input id="pprice" class="input" type="number" placeholder="Price"><input id="pcat" class="input" placeholder="Category">
-<button class="primary" onclick="addProduct()">Add Product</button>
-</section>
-</main>
+    <!-- Search & Filter -->
+    <div class="w-full max-w-4xl flex flex-col md:flex-row gap-4 mb-6">
+        <input type="text" id="search-input" oninput="renderMembers()" placeholder="பெயர் அல்லது கோத்ரம் மூலம் தேடுக..." class="flex-1 p-2.5 rounded bg-slate-800 border border-slate-700 text-sm">
+        <select id="view-mode" onchange="renderMembers()" class="p-2.5 rounded bg-slate-800 border border-slate-700 text-sm">
+            <option value="card">அட்டை பார்வை (Card View)</option>
+            <option value="table">பட்டியல் பார்வை (Table View)</option>
+        </select>
+    </div>
 
-<button class="cart" onclick="openCart()">🛒 View Cart</button>
+    <!-- Member Grid/Table Container -->
+    <div id="members-container" class="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-4"></div>
 
-<div id="cartModal" class="modal"><div class="box">
-<div class="toolbar"><h2>Your Cart</h2><button onclick="closeModal('cartModal')">✕</button></div>
-<div id="cartItems"></div><h3>Total: ₹<span id="total">0</span></h3>
-<button class="primary" style="width:100%" onclick="checkout()">Proceed to Payment</button>
-</div></div>
+    <!-- Member Modal -->
+    <div id="member-modal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50 overflow-y-auto">
+        <div class="bg-card p-6 rounded-xl border border-card shadow-xl w-full max-w-lg my-8 max-h-[90vh] overflow-y-auto">
+            <h2 id="modal-title" class="text-xl font-bold mb-4">உறுப்பினர் விவரங்கள்</h2>
+            
+            <div class="space-y-4">
+                <input type="hidden" id="edit-index">
+                <input type="text" id="inp-name" placeholder="உறுப்பினர் பெயர் *" class="w-full p-2.5 rounded bg-slate-800 border border-slate-700">
+                <input type="text" id="inp-parent" placeholder="பெற்றோர் பெயர் *" class="w-full p-2.5 rounded bg-slate-800 border border-slate-700">
+                <input type="text" id="inp-gothram" placeholder="கோத்ரம் *" class="w-full p-2.5 rounded bg-slate-800 border border-slate-700">
+                <input type="text" id="inp-phone" placeholder="தொலைபேசி எண் *" class="w-full p-2.5 rounded bg-slate-800 border border-slate-700">
+                <textarea id="inp-address" placeholder="முகவரி *" class="w-full p-2.5 rounded bg-slate-800 border border-slate-700"></textarea>
+                
+                <h3 class="font-semibold text-slate-300 border-t border-slate-700 pt-3">வங்கி விவரங்கள் (QR குறியீட்டிற்குள் மட்டும்)</h3>
+                <input type="text" id="inp-bank" placeholder="வங்கி பெயர்" class="w-full p-2.5 rounded bg-slate-800 border border-slate-700">
+                <input type="text" id="inp-acc" placeholder="கணக்கு எண்" class="w-full p-2.5 rounded bg-slate-800 border border-slate-700">
+                <input type="text" id="inp-ifsc" placeholder="IFSC குறியீடு" class="w-full p-2.5 rounded bg-slate-800 border border-slate-700">
 
-<div id="loginModal" class="modal"><div class="box">
-<div class="toolbar"><h2>Login</h2><button onclick="closeModal('loginModal')">✕</button></div>
-<input id="email" class="input" placeholder="Email / Mobile"><input id="password" class="input" type="password" placeholder="Password">
-<button class="primary" style="width:100%" onclick="login()">Login</button>
-<p class="muted">Demo admin login: admin@devis.com / admin123</p>
-</div></div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-1">உறுப்பினர் புகைப்படம்</label>
+                    <input type="file" id="inp-photo" accept="image/*" class="w-full text-sm">
+                </div>
 
-<div id="payModal" class="modal"><div class="box">
-<div class="toolbar"><h2>Checkout</h2><button onclick="closeModal('payModal')">✕</button></div>
-<input id="name" class="input" placeholder="Full Name"><input id="phone" class="input" placeholder="Phone Number">
-<input id="address" class="input" placeholder="Delivery Address">
-<h3>Payment</h3>
-<button class="primary" style="width:100%" onclick="phonePeDemo()">Pay with PhonePe</button>
-<p class="muted">This browser version uses a demo payment flow. Real PhonePe payment requires a backend merchant integration, credentials and server-side verification.</p>
-</div></div>
+                <div class="flex justify-end gap-3 pt-4">
+                    <button onclick="closeModal()" class="px-4 py-2 bg-slate-700 rounded hover:bg-slate-600">மூடுக</button>
+                    <button onclick="saveMember()" class="px-5 py-2 bg-blue-600 rounded hover:bg-blue-700 font-semibold">சேமி</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
-<footer>© 2026 DEVI'S Online Shopping · All rights reserved</footer>
+    <!-- ID Card Modal -->
+    <div id="idcard-modal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50">
+        <div class="bg-card p-6 rounded-xl border border-card shadow-xl flex flex-col items-center max-w-sm w-full">
+            <h3 class="text-lg font-bold mb-4">அடையாள அட்டை முன்னோட்டம்</h3>
+            
+            <!-- ID Card Element -->
+            <div id="idcard-element" class="bg-white text-slate-900 p-6 rounded-lg w-72 border-4 border-slate-800 shadow-md flex flex-col items-center text-center">
+                <div class="w-20 h-20 rounded-full overflow-hidden mb-3 border-2 border-slate-300">
+                    <img id="card-photo" src="" class="w-full h-full object-cover">
+                </div>
+                <h4 id="card-name" class="font-bold text-lg leading-tight">பெயர்</h4>
+                <p id="card-parent" class="text-sm">பெற்றோர்</p>
+                <p id="card-gothram" class="text-sm font-semibold mt-1">கோத்ரம்</p>
+                <p id="card-address" class="text-xs text-slate-600 mt-2 line-clamp-2">முகவரி</p>
+                
+                <!-- QR Code Container -->
+                <div id="qrcode" class="mt-4 p-2 bg-white"></div>
+            </div>
 
-<script>
-const defaultProducts=[
-{id:1,name:"Women's Dress",price:899,cat:"Fashion",emoji:"👗"},
-{id:2,name:"Beauty Kit",price:599,cat:"Beauty",emoji:"💄"},
-{id:3,name:"Home Decor",price:749,cat:"Home",emoji:"🏠"},
-{id:4,name:"Smart Watch",price:1499,cat:"Electronics",emoji:"⌚"},
-{id:5,name:"Handbag",price:999,cat:"Fashion",emoji:"👜"},
-{id:6,name:"Skincare Set",price:699,cat:"Beauty",emoji:"🧴"}
-];
-let products=JSON.parse(localStorage.getItem("devi_products")||"null")||defaultProducts;
-let cart=JSON.parse(localStorage.getItem("devi_cart")||"[]");
-let orders=JSON.parse(localStorage.getItem("devi_orders")||"[]");
+            <div class="flex gap-2 mt-6 w-full">
+                <button onclick="closeIdCardModal()" class="flex-1 py-2 bg-slate-700 rounded text-sm">மூடுக</button>
+                <button onclick="downloadIdCard()" class="flex-1 py-2 bg-emerald-600 rounded text-sm font-semibold">பதிவிறக்கம் (PNG)</button>
+            </div>
+        </div>
+    </div>
 
-function money(n){return Number(n).toLocaleString("en-IN")}
-function renderProducts(){
- const q=document.getElementById("search").value.toLowerCase(), c=document.getElementById("category").value;
- const list=products.filter(p=>(p.name.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q))&&(!c||p.cat===c));
- document.getElementById("productGrid").innerHTML=list.map(p=>`<div class="card"><div class="pic">${p.emoji||"📦"}</div><div class="info"><h3>${p.name}</h3><div class="muted">${p.cat}</div><p class="price">₹${money(p.price)}</p><div class="actions"><button class="primary" onclick="addToCart(${p.id})">Add to Cart</button><button class="secondary" onclick="buyNow(${p.id})">Buy</button></div></div></div>`).join("")||"<p>No products found.</p>";
- updateCount(); updateStats();
-}
-function addToCart(id){cart.push(products.find(p=>p.id===id));save();alert("Added to cart");}
-function buyNow(id){addToCart(id);openCart()}
-function save(){localStorage.setItem("devi_cart",JSON.stringify(cart));localStorage.setItem("devi_products",JSON.stringify(products));localStorage.setItem("devi_orders",JSON.stringify(orders));updateCount();updateStats()}
-function updateCount(){document.getElementById("count").textContent=cart.length}
-function openCart(){document.getElementById("cartModal").classList.add("open");renderCart()}
-function renderCart(){
- let total=cart.reduce((s,p)=>s+p.price,0);
- document.getElementById("cartItems").innerHTML=cart.length?cart.map((p,i)=>`<div class="row"><span>${p.emoji} ${p.name}</span><b>₹${money(p.price)}</b><button onclick="removeCart(${i})">Remove</button></div>`).join(""):"<p>Your cart is empty.</p>";
- document.getElementById("total").textContent=money(total)
-}
-function removeCart(i){cart.splice(i,1);save();renderCart()}
-function closeModal(id){document.getElementById(id).classList.remove("open")}
-function openLogin(){document.getElementById("loginModal").classList.add("open")}
-function login(){
- const e=document.getElementById("email").value,p=document.getElementById("password").value;
- if(e==="admin@devis.com"&&p==="admin123"){closeModal("loginModal");document.getElementById("admin").classList.add("show");document.getElementById("admin").scrollIntoView();alert("Admin login successful")}
- else alert("Demo: use admin@devis.com / admin123")
-}
-function checkout(){
- if(!cart.length)return alert("Cart is empty");
- closeModal("cartModal");document.getElementById("payModal").classList.add("open")
-}
-function phonePeDemo(){
- const name=document.getElementById("name").value,phone=document.getElementById("phone").value,address=document.getElementById("address").value;
- if(!name||!phone||!address)return alert("Please fill delivery details");
- const total=cart.reduce((s,p)=>s+p.price,0);
- orders.push({id:"ORD"+Date.now(),name,phone,address,total,items:cart,created:new Date().toISOString(),status:"Paid (Demo)"});
- cart=[];save();closeModal("payModal");alert("Payment successful (Demo)! Order placed.");renderCart()
-}
-function addProduct(){
- const name=document.getElementById("pname").value,price=Number(document.getElementById("pprice").value),cat=document.getElementById("pcat").value||"Other";
- if(!name||!price)return alert("Enter product name and price");
- products.push({id:Date.now(),name,price,cat,emoji:"📦"});save();renderProducts();alert("Product added")
-}
-function updateStats(){
- document.getElementById("statProducts").textContent=products.length;
- document.getElementById("statOrders").textContent=orders.length;
- document.getElementById("statSales").textContent=money(orders.reduce((s,o)=>s+o.total,0));
-}
-renderProducts();
-</script>
+    <script>
+        let adminLoggedIn = false;
+        let members = JSON.parse(localStorage.getItem('panchayat_members')) || [];
+
+        function loginAdmin() {
+            const u = document.getElementById('admin-user').value;
+            const p = document.getElementById('admin-pass').value;
+            if (u === 'admin' && p === 'admin123') {
+                adminLoggedIn = true;
+                document.getElementById('login-modal').classList.add('hidden');
+            } else {
+                alert('தவறான பயனர் பெயர் அல்லது கடவுச்சொல்');
+            }
+        }
+
+        function openAddModal() {
+            if(!adminLoggedIn) { alert('முதலில் உள்நுழையவும்'); return; }
+            document.getElementById('modal-title').innerText = 'புதிய உறுப்பினர் சேர்ப்பு';
+            document.getElementById('edit-index').value = '';
+            document.getElementById('inp-name').value = '';
+            document.getElementById('inp-parent').value = '';
+            document.getElementById('inp-gothram').value = '';
+            document.getElementById('inp-phone').value = '';
+            document.getElementById('inp-address').value = '';
+            document.getElementById('inp-bank').value = '';
+            document.getElementById('inp-acc').value = '';
+            document.getElementById('inp-ifsc').value = '';
+            document.getElementById('member-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('member-modal').classList.add('hidden');
+        }
+
+        function saveMember() {
+            const index = document.getElementById('edit-index').value;
+            const name = document.getElementById('inp-name').value;
+            const parent = document.getElementById('inp-parent').value;
+            const gothram = document.getElementById('inp-gothram').value;
+            const phone = document.getElementById('inp-phone').value;
+            const address = document.getElementById('inp-address').value;
+            const bank = document.getElementById('inp-bank').value;
+            const acc = document.getElementById('inp-acc').value;
+            const ifsc = document.getElementById('inp-ifsc').value;
+            const photoInput = document.getElementById('inp-photo');
+
+            if(!name || !parent || !gothram || !phone || !address) {
+                alert('* குறியிடப்பட்ட அனைத்து விவரங்களையும் நிரப்பவும்');
+                return;
+            }
+
+            const memberData = { name, parent, gothram, phone, address, bank, acc, ifsc, photo: '' };
+
+            if(photoInput.files && photoInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) { memberData.photo = e.target.result; updateList(index, memberData); };
+                reader.readAsDataURL(photoInput.files[0]);
+            } else {
+                updateList(index, memberData);
+            }
+        }
+
+        function updateList(index, data) {
+            if(index !== '') {
+                members[index] = data;
+            } else {
+                members.push(data);
+            }
+            localStorage.setItem('panchayat_members', JSON.stringify(members));
+            closeModal();
+            renderMembers();
+        }
+
+        function renderMembers() {
+            const container = document.getElementById('members-container');
+            const mode = document.getElementById('view-mode').value;
+            const search = document.getElementById('search-input').value.toLowerCase();
+            container.innerHTML = '';
+
+            const filtered = members.filter(m => 
+                m.name.toLowerCase().includes(search) || 
+                m.gothram.toLowerCase().includes(search)
+            );
+
+            if(filtered.length === 0) {
+                container.innerHTML = `<p class="text-slate-500 col-span-full text-center py-8">உறுப்பினர்கள் இல்லை</p>`;
+                return;
+            }
+
+            if(mode === 'table') {
+                container.className = 'w-full max-w-4xl overflow-x-auto';
+                let html = `<table class="w-full text-left border-collapse bg-card rounded-lg overflow-hidden border border-card">
+                    <thead><tr class="bg-slate-800 text-xs uppercase text-slate-400 border-b border-card">
+                    <th class="p-3">பெயர்</th><th class="p-3">பெற்றோர்</th><th class="p-3">கோத்ரம்</th><th class="p-3">அடையாள அட்டை</th></tr></thead><tbody>`;
+                filtered.forEach((m, i) => {
+                    html += `<tr class="border-b border-card">
+                        <td class="p-3 font-semibold">${m.name}</td>
+                        <td class="p-3">${m.parent}</td>
+                        <td class="p-3">${m.gothram}</td>
+                        <td class="p-3"><button onclick="viewIdCard(${i})" class="text-blue-400 hover:underline text-sm">ஐடி கார்டு</button></td></tr>`;
+                });
+                html += `</tbody></table>`;
+                container.innerHTML = html;
+            } else {
+                container.className = 'w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-4';
+                filtered.forEach((m, i) => {
+                    container.innerHTML += `
+                        <div class="bg-card p-4 rounded-xl border border-card flex gap-4 items-center">
+                            <img src="${m.photo || 'https://via.placeholder.com/100'}" class="w-16 h-16 rounded-full object-cover shrink-0">
+                            <div class="flex-1 min-w-0">
+                                <h4 class="font-bold text-lg truncate">${m.name}</h4>
+                                <p class="text-sm text-slate-400">${m.parent} (${m.gothram})</p>
+                                <p class="text-xs text-slate-500 truncate mt-1">📞 ${m.phone}</p>
+                            </div>
+                            <button onclick="viewIdCard(${i})" class="bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded text-xs font-semibold shrink-0">ID கார்டு</button>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        function viewIdCard(index) {
+            const m = members[index];
+            document.getElementById('card-name').innerText = m.name;
+            document.getElementById('card-parent').innerText = 'பெற்றோர்: ' + m.parent;
+            document.getElementById('card-gothram').innerText = 'கோத்ரம்: ' + m.gothram;
+            document.getElementById('card-address').innerText = m.address;
+            document.getElementById('card-photo').src = m.photo || 'https://via.placeholder.com/100';
+
+            // Generate QR code
+            document.getElementById('qrcode').innerHTML = '';
+            const qrData = `பெயர்: ${m.name}\nபெற்றோர்: ${m.parent}\nகோத்ரம்: ${m.gothram}\nதொலைபேசி: ${m.phone}\nமுகவரி: ${m.address}\nவங்கி: ${m.bank}\nகணக்கு எண்: ${m.acc}\nIFSC: ${m.ifsc}`;
+            new QRCode(document.getElementById('qrcode'), { text: qrData, width: 100, height: 100 });
+
+            document.getElementById('idcard-modal').classList.remove('hidden');
+        }
+
+        function closeIdCardModal() {
+            document.getElementById('idcard-modal').classList.add('hidden');
+        }
+
+        function downloadIdCard() {
+            html2canvas(document.getElementById('idcard-element')).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'ID_Card.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        }
+
+        renderMembers();
+    </script>
 </body>
 </html>
+
