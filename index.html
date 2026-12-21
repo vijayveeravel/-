@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>செங்குதர் பாவடி பஞ்சாயத்து</title>
+    <title>மகாநாடு செங்குந்தர் பாவடி பஞ்சாயத்து</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -26,17 +26,24 @@
     </div>
 
     <!-- Header -->
-    <header class="w-full max-w-4xl flex justify-between items-center mb-6 border-b border-card pb-4">
+    <header class="w-full max-w-4xl flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-6 border-b border-card pb-4">
         <div>
-            <h1 class="text-2xl font-bold">செங்குதர் பாவடி பஞ்சாயத்து</h1>
+            <h1 class="text-2xl font-bold">மகாநாடு செங்குந்தர் பாவடி பஞ்சாயத்து</h1>
             <p class="text-sm text-slate-400">உறுப்பினர் மேலாண்மை மற்றும் அடையாள அட்டை</p>
         </div>
-        <button onclick="openAddModal()" class="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded font-semibold transition">+ புதிய உறுப்பினர்</button>
+        <div class="flex flex-wrap gap-2">
+            <button onclick="exportMembers()" class="bg-slate-700 hover:bg-slate-600 px-3 py-2 rounded text-sm font-medium transition">Backup (JSON)</button>
+            <label class="bg-slate-700 hover:bg-slate-600 px-3 py-2 rounded text-sm font-medium transition cursor-pointer">
+                Restore
+                <input type="file" accept="application/json" onchange="importMembers(event)" class="hidden">
+            </label>
+            <button onclick="openAddModal()" class="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded text-sm font-semibold transition">+ புதிய உறுப்பினர்</button>
+        </div>
     </header>
 
     <!-- Search & Filter -->
     <div class="w-full max-w-4xl flex flex-col md:flex-row gap-4 mb-6">
-        <input type="text" id="search-input" oninput="renderMembers()" placeholder="பெயர் அல்லது கோத்ரம் மூலம் தேடுக..." class="flex-1 p-2.5 rounded bg-slate-800 border border-slate-700 text-sm">
+        <input type="text" id="search-input" oninput="renderMembers()" placeholder="பெயர் அல்லது கோத்திரம் மூலம் தேடுக..." class="flex-1 p-2.5 rounded bg-slate-800 border border-slate-700 text-sm">
         <select id="view-mode" onchange="renderMembers()" class="p-2.5 rounded bg-slate-800 border border-slate-700 text-sm">
             <option value="card">அட்டை பார்வை (Card View)</option>
             <option value="table">பட்டியல் பார்வை (Table View)</option>
@@ -50,15 +57,17 @@
     <div id="member-modal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50 overflow-y-auto">
         <div class="bg-card p-6 rounded-xl border border-card shadow-xl w-full max-w-lg my-8 max-h-[90vh] overflow-y-auto">
             <h2 id="modal-title" class="text-xl font-bold mb-4">உறுப்பினர் விவரங்கள்</h2>
-            
+
             <div class="space-y-4">
                 <input type="hidden" id="edit-index">
+                <input type="hidden" id="existing-photo">
                 <input type="text" id="inp-name" placeholder="உறுப்பினர் பெயர் *" class="w-full p-2.5 rounded bg-slate-800 border border-slate-700">
                 <input type="text" id="inp-parent" placeholder="பெற்றோர் பெயர் *" class="w-full p-2.5 rounded bg-slate-800 border border-slate-700">
                 <input type="text" id="inp-gothram" placeholder="கோத்திரம் *" class="w-full p-2.5 rounded bg-slate-800 border border-slate-700">
                 <input type="text" id="inp-phone" placeholder="தொலைபேசி எண் *" class="w-full p-2.5 rounded bg-slate-800 border border-slate-700">
+                <input type="text" id="inp-aadhaar" inputmode="numeric" maxlength="14" placeholder="ஆதார் எண் (12 இலக்கம்)" class="w-full p-2.5 rounded bg-slate-800 border border-slate-700">
                 <textarea id="inp-address" placeholder="முகவரி *" class="w-full p-2.5 rounded bg-slate-800 border border-slate-700"></textarea>
-                
+
                 <h3 class="font-semibold text-slate-300 border-t border-slate-700 pt-3">வங்கி விவரங்கள் (QR குறியீட்டிற்குள் மட்டும்)</h3>
                 <input type="text" id="inp-bank" placeholder="வங்கி பெயர்" class="w-full p-2.5 rounded bg-slate-800 border border-slate-700">
                 <input type="text" id="inp-acc" placeholder="கணக்கு எண்" class="w-full p-2.5 rounded bg-slate-800 border border-slate-700">
@@ -81,17 +90,18 @@
     <div id="idcard-modal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50">
         <div class="bg-card p-6 rounded-xl border border-card shadow-xl flex flex-col items-center max-w-sm w-full">
             <h3 class="text-lg font-bold mb-4">அடையாள அட்டை முன்னோட்டம்</h3>
-            
+
             <!-- ID Card Element -->
             <div id="idcard-element" class="bg-white text-slate-900 p-6 rounded-lg w-72 border-4 border-slate-800 shadow-md flex flex-col items-center text-center">
+                <h5 class="text-xs font-bold text-slate-800 mb-3 border-b border-slate-300 pb-1 w-full">மகாநாடு செங்குந்தர் பாவடி பஞ்சாயத்து</h5>
                 <div class="w-20 h-20 rounded-full overflow-hidden mb-3 border-2 border-slate-300">
                     <img id="card-photo" src="" class="w-full h-full object-cover">
                 </div>
                 <h4 id="card-name" class="font-bold text-lg leading-tight">பெயர்</h4>
                 <p id="card-parent" class="text-sm">பெற்றோர்</p>
-                <p id="card-gothram" class="text-sm font-semibold mt-1">கோத்ரம்</p>
+                <p id="card-gothram" class="text-sm font-semibold mt-1">கோத்திரம்</p>
                 <p id="card-address" class="text-xs text-slate-600 mt-2 line-clamp-2">முகவரி</p>
-                
+
                 <!-- QR Code Container -->
                 <div id="qrcode" class="mt-4 p-2 bg-white"></div>
             </div>
@@ -104,11 +114,19 @@
     </div>
 
     <script>
+        const FALLBACK_PHOTO = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="#334155"/><circle cx="50" cy="38" r="18" fill="#94a3b8"/><path d="M20 88c4-18 18-26 30-26s26 8 30 26" fill="#94a3b8"/></svg>'
+        );
+
         let adminLoggedIn = false;
         let members = JSON.parse(localStorage.getItem('panchayat_members')) || [];
 
+        function normalizeAadhaar(value) {
+            return (value || '').replace(/\D/g, '').slice(0, 12);
+        }
+
         function loginAdmin() {
-            const u = document.getElementById('admin-user').value;
+            const u = document.getElementById('admin-user').value.trim();
             const p = document.getElementById('admin-pass').value;
             if (u === 'admin' && p === 'admin123') {
                 adminLoggedIn = true;
@@ -119,142 +137,31 @@
         }
 
         function openAddModal() {
-            if(!adminLoggedIn) { alert('முதலில் உள்நுழையவும்'); return; }
+            if (!adminLoggedIn) { alert('முதலில் உள்நுழையவும்'); return; }
             document.getElementById('modal-title').innerText = 'புதிய உறுப்பினர் சேர்ப்பு';
             document.getElementById('edit-index').value = '';
+            document.getElementById('existing-photo').value = '';
             document.getElementById('inp-name').value = '';
             document.getElementById('inp-parent').value = '';
             document.getElementById('inp-gothram').value = '';
             document.getElementById('inp-phone').value = '';
+            document.getElementById('inp-aadhaar').value = '';
             document.getElementById('inp-address').value = '';
             document.getElementById('inp-bank').value = '';
             document.getElementById('inp-acc').value = '';
             document.getElementById('inp-ifsc').value = '';
+            document.getElementById('inp-photo').value = '';
             document.getElementById('member-modal').classList.remove('hidden');
+            document.getElementById('member-modal').classList.add('flex');
         }
 
-        function closeModal() {
-            document.getElementById('member-modal').classList.add('hidden');
-        }
-
-        function saveMember() {
-            const index = document.getElementById('edit-index').value;
-            const name = document.getElementById('inp-name').value;
-            const parent = document.getElementById('inp-parent').value;
-            const gothram = document.getElementById('inp-gothram').value;
-            const phone = document.getElementById('inp-phone').value;
-            const address = document.getElementById('inp-address').value;
-            const bank = document.getElementById('inp-bank').value;
-            const acc = document.getElementById('inp-acc').value;
-            const ifsc = document.getElementById('inp-ifsc').value;
-            const photoInput = document.getElementById('inp-photo');
-
-            if(!name || !parent || !gothram || !phone || !address) {
-                alert('* குறியிடப்பட்ட அனைத்து விவரங்களையும் நிரப்பவும்');
-                return;
-            }
-
-            const memberData = { name, parent, gothram, phone, address, bank, acc, ifsc, photo: '' };
-
-            if(photoInput.files && photoInput.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function(e) { memberData.photo = e.target.result; updateList(index, memberData); };
-                reader.readAsDataURL(photoInput.files[0]);
-            } else {
-                updateList(index, memberData);
-            }
-        }
-
-        function updateList(index, data) {
-            if(index !== '') {
-                members[index] = data;
-            } else {
-                members.push(data);
-            }
-            localStorage.setItem('panchayat_members', JSON.stringify(members));
-            closeModal();
-            renderMembers();
-        }
-
-        function renderMembers() {
-            const container = document.getElementById('members-container');
-            const mode = document.getElementById('view-mode').value;
-            const search = document.getElementById('search-input').value.toLowerCase();
-            container.innerHTML = '';
-
-            const filtered = members.filter(m => 
-                m.name.toLowerCase().includes(search) || 
-                m.gothram.toLowerCase().includes(search)
-            );
-
-            if(filtered.length === 0) {
-                container.innerHTML = `<p class="text-slate-500 col-span-full text-center py-8">உறுப்பினர்கள் இல்லை</p>`;
-                return;
-            }
-
-            if(mode === 'table') {
-                container.className = 'w-full max-w-4xl overflow-x-auto';
-                let html = `<table class="w-full text-left border-collapse bg-card rounded-lg overflow-hidden border border-card">
-                    <thead><tr class="bg-slate-800 text-xs uppercase text-slate-400 border-b border-card">
-                    <th class="p-3">பெயர்</th><th class="p-3">பெற்றோர்</th><th class="p-3">கோத்ரம்</th><th class="p-3">அடையாள அட்டை</th></tr></thead><tbody>`;
-                filtered.forEach((m, i) => {
-                    html += `<tr class="border-b border-card">
-                        <td class="p-3 font-semibold">${m.name}</td>
-                        <td class="p-3">${m.parent}</td>
-                        <td class="p-3">${m.gothram}</td>
-                        <td class="p-3"><button onclick="viewIdCard(${i})" class="text-blue-400 hover:underline text-sm">ஐடி கார்டு</button></td></tr>`;
-                });
-                html += `</tbody></table>`;
-                container.innerHTML = html;
-            } else {
-                container.className = 'w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-4';
-                filtered.forEach((m, i) => {
-                    container.innerHTML += `
-                        <div class="bg-card p-4 rounded-xl border border-card flex gap-4 items-center">
-                            <img src="${m.photo || 'https://via.placeholder.com/100'}" class="w-16 h-16 rounded-full object-cover shrink-0">
-                            <div class="flex-1 min-w-0">
-                                <h4 class="font-bold text-lg truncate">${m.name}</h4>
-                                <p class="text-sm text-slate-400">${m.parent} (${m.gothram})</p>
-                                <p class="text-xs text-slate-500 truncate mt-1">📞 ${m.phone}</p>
-                            </div>
-                            <button onclick="viewIdCard(${i})" class="bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded text-xs font-semibold shrink-0">ID கார்டு</button>
-                        </div>
-                    `;
-                });
-            }
-        }
-
-        function viewIdCard(index) {
+        function openEditModal(index) {
+            if (!adminLoggedIn) { alert('முதலில் உள்நுழையவும்'); return; }
             const m = members[index];
-            document.getElementById('card-name').innerText = m.name;
-            document.getElementById('card-parent').innerText = 'பெற்றோர்: ' + m.parent;
-            document.getElementById('card-gothram').innerText = 'கோத்ரம்: ' + m.gothram;
-            document.getElementById('card-address').innerText = m.address;
-            document.getElementById('card-photo').src = m.photo || 'https://via.placeholder.com/100';
-
-            // Generate QR code
-            document.getElementById('qrcode').innerHTML = '';
-            const qrData = `பெயர்: ${m.name}\nபெற்றோர்: ${m.parent}\nகோத்ரம்: ${m.gothram}\nதொலைபேசி: ${m.phone}\nமுகவரி: ${m.address}\nவங்கி: ${m.bank}\nகணக்கு எண்: ${m.acc}\nIFSC: ${m.ifsc}`;
-            new QRCode(document.getElementById('qrcode'), { text: qrData, width: 100, height: 100 });
-
-            document.getElementById('idcard-modal').classList.remove('hidden');
-        }
-
-        function closeIdCardModal() {
-            document.getElementById('idcard-modal').classList.add('hidden');
-        }
-
-        function downloadIdCard() {
-            html2canvas(document.getElementById('idcard-element')).then(canvas => {
-                const link = document.createElement('a');
-                link.download = 'ID_Card.png';
-                link.href = canvas.toDataURL('image/png');
-                link.click();
-            });
-        }
-
-        renderMembers();
-    </script>
-</body>
-</html>
-
+            document.getElementById('modal-title').innerText = 'உறுப்பினர் விவரம் திருத்து';
+            document.getElementById('edit-index').value = index;
+            document.getElementById('existing-photo').value = m.photo || '';
+            document.getElementById('inp-name').value = m.name || '';
+            document.getElementById('inp-parent').value = m.parent || '';
+            document.getElementById('inp-gothram').value = m.gothram || '';
+            
